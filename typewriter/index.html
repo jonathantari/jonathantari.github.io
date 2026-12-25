@@ -73,14 +73,18 @@ body.lamp-off #lamp,body.lamp-off #hot,body.lamp-off #texLit,body.lamp-off #lit,
 .ln{position:absolute;left:0;height:var(--lh);line-height:var(--lh);white-space:pre;font-size:var(--fs)}
 #lines .ln{color:var(--ink);text-shadow:0 0 .5px rgba(10,10,14,.55);transition:opacity .35s ease}
 body.day #lines .ln{text-shadow:0 0 .45px rgba(0,0,0,.5),0 .6px 0 rgba(255,255,255,.55)}
+/* lamp off: the same pressed-in edge, lit evenly from above instead of from the lamp */
+body.lamp-off #lines .ln{text-shadow:0 -.6px .8px rgba(24,24,40,.34),0 .5px .2px rgba(255,255,255,.62)}
+body.day.lamp-off #lines .ln{text-shadow:0 -.6px .8px rgba(40,26,8,.3),0 .5px .2px rgba(255,255,255,.9)}
 #lines .ln.below{opacity:.38}
 .b{font-weight:700}.i{font-style:italic}
 .s{background:var(--sel);border-radius:1px}
 .c{display:inline-block;width:var(--cw)}
-.f{animation:strike 120ms cubic-bezier(.2,.7,.3,1) both}
+.f{animation:strike 70ms cubic-bezier(.2,.7,.3,1) both}
+/* nothing until the type bar lands, then the whole letter at once, settling into the paper */
 @keyframes strike{
-  0%{opacity:0;transform:scale(1.07);filter:blur(.7px)}
-  40%{opacity:1;transform:scale(1);filter:blur(0);text-shadow:0 0 1.4px rgba(0,0,0,.7)}
+  0%{opacity:0;transform:scale(1.05)}
+  1%{opacity:1;transform:scale(1.05);text-shadow:0 0 1.4px rgba(0,0,0,.7)}
   100%{opacity:1;transform:scale(1)}
 }
 /* lit ink: cast shadow away from the lamp + glossy fill near the hotspot */
@@ -140,7 +144,7 @@ body.fbopen #ttl{opacity:0;pointer-events:none}
 #name{all:unset;font:inherit;letter-spacing:.02em;color:var(--ink);opacity:.62;field-sizing:content;min-width:6ch;max-width:36vw;text-align:center;cursor:text;padding:5px 2px;user-select:text;-webkit-user-select:text}
 #name:focus{opacity:1}
 #dot{opacity:0;transition:opacity .3s;margin-left:-2px;color:var(--hud);width:0;overflow:visible}
-body.dirty #dot{opacity:.7}
+body.dirty.linked #dot{opacity:.7}
 .sp{flex:1}
 #wc{margin-right:10px;white-space:nowrap;font-variant-numeric:tabular-nums}
 #opts{position:absolute;right:14px;top:52px;z-index:11;width:280px;background:var(--card);color:var(--card-ink);border-radius:10px;padding:10px 12px;
@@ -167,10 +171,46 @@ body.dirty #dot{opacity:.7}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 @keyframes fade{from{opacity:0}}
 body:not(.drive) .donly{display:none!important}
-.dlist{max-height:min(52vh,420px);overflow:auto;margin:4px -8px 0}
-.dfile{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;gap:14px;width:100%;padding:8px;border-radius:6px;cursor:pointer}
-.dfile:hover,.dfile:focus-visible{background:rgba(127,127,140,.14)}
-.dfile span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dfile .dm{flex:none;opacity:.5;font-size:12.5px}
+/* ---------- the desk: every page as a sheet of paper ---------- */
+#desk{position:absolute;inset:0;z-index:14;overflow-y:auto;overscroll-behavior:contain;cursor:default;visibility:hidden;opacity:0;
+  background:radial-gradient(ellipse 95% 75% at 50% 18%,#777886 0%,#5f606d 55%,#4b4c58 100%) fixed;color:rgba(240,240,246,.62);
+  font-size:12px;letter-spacing:.03em;transition:opacity .35s ease,visibility 0s linear .35s}
+body.day #desk{background:radial-gradient(ellipse 95% 75% at 50% 18%,#d2c7b0 0%,#c0b398 55%,#ab9d81 100%) fixed;color:rgba(48,38,22,.7)}
+body.desk #desk{visibility:visible;opacity:1;transition:opacity .35s ease}
+body.desk #ttl,body.desk #hud,body.desk #tw,body.desk #fbT{opacity:0;pointer-events:none}
+#desk button{all:unset;box-sizing:border-box;cursor:pointer}
+#desk button[hidden]{display:none}
+#deskTop{display:flex;justify-content:flex-end;gap:18px;padding:max(18px,env(safe-area-inset-top)) 26px 0}
+#deskTop button{padding:6px 2px;transition:color .2s}
+#deskTop button:hover,#deskTop button:focus-visible,.cap .rm:hover,.cap .rm:focus-visible,.gone button:hover{color:#fff}
+body.day #deskTop button:hover,body.day #deskTop button:focus-visible,body.day .cap .rm:hover,body.day .cap .rm:focus-visible,body.day .gone button:hover{color:#1c150a}
+#pile{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:34px 30px;max-width:1080px;margin:0 auto;padding:22px 34px 70px}
+.sh{min-width:0;display:flex;flex-direction:column;align-items:center}
+#desk .pp{display:block;position:relative;width:100%;max-width:190px;aspect-ratio:1/1.34;overflow:hidden;border-radius:1.5px;padding:17px 15px;color:#1a1a1e;
+  background:linear-gradient(175deg,#d3d4dc,#bcbdc9);transform:rotate(var(--tilt,0deg));
+  box-shadow:0 1px 1px rgba(0,0,0,.22),0 7px 16px rgba(0,0,0,.2);transition:transform .35s cubic-bezier(.2,.75,.25,1),box-shadow .35s ease,filter .35s ease}
+body.day #desk .pp{background:linear-gradient(175deg,#fbf8f0,#f0e9da)}
+#desk .pp:hover,#desk .pp:focus-visible{transform:translateY(-6px);box-shadow:0 2px 2px rgba(0,0,0,.16),0 18px 30px rgba(0,0,0,.28);filter:brightness(1.05)}
+#desk .pp:focus-visible{outline:1.5px solid rgba(255,240,208,.85);outline-offset:4px}
+body.day #desk .pp:focus-visible{outline-color:rgba(70,50,20,.55)}
+/* the sheet that's in the machine keeps the lamp's light */
+#desk .cur .pp::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 95% 60% at 50% 30%,rgba(255,240,204,.72),rgba(255,240,204,0))}
+#desk .cur .tx{position:relative;z-index:1}
+.pp .tx{display:block;font-size:7.6px;line-height:12.5px;white-space:pre-wrap;overflow-wrap:anywhere;height:100%;overflow:hidden;
+  -webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
+.pp .tx.wait{opacity:.35}
+.cap{width:100%;max-width:190px;margin-top:11px;text-align:center;line-height:1.55}
+.cap .nm{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f1f1f5}
+body.day .cap .nm{color:#2a2114}
+.cap .dm,.cap .rm{font-size:11px}
+#desk .cap .rm{opacity:0;padding:3px 6px;transition:opacity .25s,color .2s}
+.sh:hover .rm,.sh:focus-within .rm{opacity:.85!important}
+.gone{justify-content:center;aspect-ratio:1/1.34;text-align:center;line-height:1.9}
+.gone button{text-decoration:underline;text-underline-offset:3px;padding:4px 8px!important}
+@media (hover:none){#desk .cap .rm{opacity:.6}}
+@media (max-width:640px){#pile{grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:26px 20px;padding:14px 20px 60px}#deskTop{padding-right:20px}}
+@media (prefers-reduced-motion:reduce){#desk,#desk .pp{transition:none}}
+@media print{#desk{display:none}}
 /* ---------- save menu ---------- */
 .menu{position:relative;display:inline-flex;align-items:center}
 #hud .menu .car{padding:5px 4px 5px 0;font-size:10px;opacity:.7}
@@ -243,8 +283,15 @@ body.day #fb.open{background:rgba(40,32,20,.22)}
 #tw.open .sec{opacity:.1}
 #tw.open.run .tk,#tw.open.done .tk{opacity:.18}
 #tw.open.run #tLeft,#tw.open.done #tLeft{opacity:.8;transition-delay:.15s}
-#tw.done #tmr{animation:tDone 3.2s ease-in-out 2}
-@keyframes tDone{50%{opacity:.5}}
+/* time's up: four slow breaths. The dial swells and settles while a pool of lamplight opens and closes behind it, then it's gone */
+#tw::before{content:"";position:absolute;right:20px;bottom:22px;width:0;height:0;border-radius:50%;opacity:0;pointer-events:none;
+  box-shadow:0 0 90px 70px rgba(255,240,206,.95);transform:scale(.6)}
+body.day #tw::before{box-shadow:0 0 90px 70px rgba(255,205,120,.6)}
+#tw.done #tmr{transform-origin:75% 80%;animation:tDone 4.8s cubic-bezier(.45,.05,.55,.95) 4 both}
+#tw.done::before{animation:tGlow 4.8s cubic-bezier(.45,.05,.55,.95) 4 both}
+@keyframes tDone{0%,100%{opacity:.14;transform:scale(1)}45%{opacity:.72;transform:scale(1.55)}}
+@keyframes tGlow{0%,100%{opacity:0;transform:scale(.6)}45%{opacity:1;transform:scale(1.15)}}
+@keyframes tDoneStill{0%,100%{opacity:.14}45%{opacity:.72}}
 #tCtl{display:flex;flex-direction:column;align-items:flex-end;padding-right:8px;opacity:0;transform:translateX(6px);
   transition:opacity .25s ease,transform .35s ease}
 #tw.open #tCtl{opacity:1;transform:none;pointer-events:auto;transition-delay:.1s}
@@ -255,7 +302,7 @@ body.day #fb.open{background:rgba(40,32,20,.22)}
 .segx button{all:unset;cursor:pointer;padding:4px 9px;border-radius:5px;color:var(--card-ink);opacity:.6}
 .segx button.on{background:var(--card);opacity:1;box-shadow:0 1px 2px rgba(0,0,0,.15)}
 @media (hover:none){#tmr{opacity:.18}}
-@media (prefers-reduced-motion:reduce){#tmr,#tCtl,#tmr .sec{transition:none}#tw.done #tmr{animation:none}}
+@media (prefers-reduced-motion:reduce){#tmr,#tCtl,#tmr .sec{transition:none}#tw.done #tmr{animation-name:tDoneStill}#tw.done::before{animation:none}}
 #drop{position:absolute;inset:12px;border:2px dashed var(--hud);border-radius:14px;z-index:12;display:none;align-items:center;justify-content:center;font-size:14px;color:var(--hud);pointer-events:none}
 body.dragging #drop{display:flex}
 #ta{position:absolute;left:0;top:0;width:2px;height:20px;opacity:0;padding:0;border:0;margin:0;resize:none;outline:none;overflow:hidden;
@@ -296,6 +343,7 @@ body.dragging #drop{display:flex}
     <span class="sp"></span>
     <span id="wc">0 words</span>
     <button data-a="new" class="dk">new</button>
+    <button data-a="pages">pages</button>
     <span class="menu" id="saveMenu"><button data-a="save">save</button><button data-a="menu" class="car" aria-label="More save options">▾</button>
       <div id="saveDrop"><div class="pc"><button data-a="open">open…</button><button data-a="dopen" class="donly">open from Drive…</button><button data-a="dsave" class="donly">save to Drive</button><button data-a="pdf">export as PDF</button></div></div></span>
     <button data-a="opts" id="optsBtn">options</button>
@@ -330,6 +378,10 @@ body.dragging #drop{display:flex}
       <div id="fbRow"><span id="fbMsg"></span><button type="button" id="fbCancel">cancel</button><button type="submit" id="fbSend">send</button></div>
     </form>
   </div>
+  <div id="desk" role="dialog" aria-label="Your pages">
+    <div id="deskTop"><button id="deskDrive" hidden>show Drive pages</button><button data-a="pages">back to writing</button></div>
+    <div id="pile"></div>
+  </div>
   <div id="drop">Drop a .md file to open it</div>
   <div id="modal"><div class="card"><div id="mBody"></div><div class="row" id="mRow"></div></div></div>
   <div id="toast"></div>
@@ -348,9 +400,11 @@ const ta=$('#ta'),stage=$('#stage'),linesEl=$('#lines'),litWrap=$('#lit'),litE=$
       fileInput=$('#file'),toastEl=$('#toast'),modalEl=$('#modal'),optsEl=$('#opts'),twEl=$('#tw'),tmrEl=$('#tmr'),saveMenu=$('#saveMenu'),body=document.body,root=document.documentElement,texLit=$('#texLit'),texLitIn=$('#texLitIn'),litIn=$('#litIn');
 const IN_FRAME=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},
-             set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+             set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},
+             del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
-const ANIM=130;
+/* a key press takes HIT ms to reach the paper: then letter and click arrive together and the head steps on */
+const HIT=64,ANIM=80;
 
 /* ---------- settings ---------- */
 const S={theme:store.get('tw2.theme','night'),lamp:store.get('tw2.lamp',null),center:store.get('tw2.center',false),sound:store.get('tw2.sound',true),haptics:store.get('tw2.haptics',true),stats:(()=>{try{return !localStorage.getItem('umami.disabled')}catch(e){return true}})()};
@@ -599,18 +653,27 @@ function returnTime(chars){
   while(x>.3&&t<1.2){for(let q=0;q<4;q++)[x,v]=spring(x,v,0,1/240,Math.abs(x)>8?K:1400);t+=1/60}
   return t;
 }
+/* letters on their way to the paper: times[j] is when letter j lands, which can be a moment ahead */
+let lastLand=0,homeAt=0,returning=false;
+function airborne(now){
+  const ln=lines[caretLine];if(!ln)return 0;
+  let v=0;for(let j=ln.s,ci=caretIndex();j<ci;j++)if(times[j]>now&&!(ln.P.st[j-ln.ls]&4))v++;
+  return v;
+}
 let lastT=0,lastKnob=null;
 const W_={mp:'',fk:'',gx:NaN,gy:NaN}; // last values written to the lamp layers
 function frame(t){
   const dt=Math.min(.032,lastT?(t-lastT)/1000:.016);lastT=t;
+  // the head stays put until the letter above it has landed
+  const inAir=lastLand>performance.now()?airborne(performance.now()):0;
   // integrate in small steps for stability with stiff springs
   for(let q=0;q<4;q++){
     [curS,vS]=spring(curS,vS,targetS,dt/4,Math.abs(targetS-curS)>L.lh*3?120:340);
-    const tx=caretCol*L.cw;
+    const tx=(caretCol-inAir)*L.cw;
     [cx,vx]=spring(cx,vx,tx,dt/4,Math.abs(tx-cx)>L.cw*8?(S.center?70:110):1400);
   }
   if(Math.abs(curS-targetS)<.05&&Math.abs(vS)<.5){curS=targetS;vS=0}
-  const tx=caretCol*L.cw;if(Math.abs(cx-tx)<.05&&Math.abs(vx)<.5){cx=tx;vx=0}
+  const tx=(caretCol-inAir)*L.cw;if(Math.abs(cx-tx)<.05&&Math.abs(vx)<.5){cx=tx;vx=0}
   paperX=S.center?Math.round((L.W/2-L.cw/2-cx)*2)/2:L.left;
   headX=S.center?L.W/2:L.left+cx+L.cw/2;
   // nothing moved since last frame: skip all writes (the loop just idles)
@@ -850,11 +913,11 @@ const snd=(()=>{
     if(ctx.state==='suspended')ctx.resume().catch(()=>{});
     return ctx;
   }
-  function play(data,rate=1,gain=1){
+  function play(data,rate=1,gain=1,at=0){
     if(!S.sound||!init()||!data)return;
     const b=ctx.createBuffer(1,data.length,SR);b.copyToChannel(data,0);
     const s=ctx.createBufferSource();s.buffer=b;s.playbackRate.value=rate;
-    const g=ctx.createGain();g.gain.value=gain;s.connect(g).connect(out);s.start();
+    const g=ctx.createGain();g.gain.value=gain;s.connect(g).connect(out);s.start(ctx.currentTime+at);
   }
   const pick=a=>a[Math.floor(Math.random()*a.length)];
   /* ---- recorded machine: one mp3 sprite of real strikes, escapement clicks, carriage run and bell ----
@@ -897,15 +960,18 @@ const snd=(()=>{
   }
   function escapement(at,g){if(Math.random()<.75)voice(bag('tick'),{rate:r(.85,1.05),gain:g*r(1.2,2),at,lp:r(5000,9000)})}
   return{init,
-    key(){if(!SB)return play(pick(B?B.key:[null]),r(.97,1.04),r(.85,1));
+    // at = seconds until the letter lands
+    key(at=0){if(!SB)return play(pick(B?B.key:[null]),r(.97,1.04),r(.85,1),at);
       const v=touch();
-      voice(bag('key'),{rate:r(.965,1.035),gain:.72*v,lp:r(6500,12000)});
-      escapement(r(.018,.03),.16*v)},
-    space(){if(!SB)return play(pick(B?B.space:[null]),r(.97,1.03));
+      voice(bag('key'),{rate:r(.965,1.035),gain:.72*v,lp:r(6500,12000),at});
+      escapement(at+r(.018,.03),.16*v)},
+    // a letter carried over to the next line: only the small tick of the head stepping past it
+    carry(at){if(!SB)return play(B&&B.tick,r(.95,1.05),.7,at);voice(bag('tick'),{rate:r(.92,1.08),gain:1,at,lp:r(5000,9000)})},
+    space(at=0){if(!SB)return play(pick(B?B.space:[null]),r(.97,1.03),1,at);
       const v=touch();
-      if(Math.random()<.5)voice(bag('space'),{rate:r(.94,1.06),gain:3*v,dur:.24,lp:r(4000,7000)});
-      else voice(bag('key'),{rate:r(.86,.92),gain:.62*v,lp:r(1500,2300)}); // no type bar: just the escapement thunk
-      escapement(r(.012,.022),.3*v)},
+      if(Math.random()<.5)voice(bag('space'),{rate:r(.94,1.06),gain:3*v,dur:.24,lp:r(4000,7000),at});
+      else voice(bag('key'),{rate:r(.86,.92),gain:.62*v,lp:r(1500,2300),at}); // no type bar: just the escapement thunk
+      escapement(at+r(.012,.022),.3*v)},
     back(){if(!SB)return play(pick(B?B.back:[null]),r(.97,1.03));
       voice(bag('tick'),{rate:r(.78,.9),gain:2,lp:4500});voice(bag('tick'),{rate:r(.7,.8),gain:.8,at:r(.03,.045),lp:3500})},
     ret(T=.4){if(!SB)return play(B&&B.ret);
@@ -914,7 +980,7 @@ const snd=(()=>{
       voice(SB.lever,{rate:r(.95,1.05),gain:r(.5,.65),dur:r(.05,.09)});
       const at=r(.05,.07),run=clamp(T-at+r(-.015,.015),.08,1.1);
       voice(SB.run,{rate:r(.97,1.03),gain:r(1.5,1.8),at,off:Math.max(0,SPR.slam-run)})},
-    bell(){if(!SB)return play(B&&B.bell);voice(SB.bell,{rate:r(.985,1.015),gain:r(1.2,1.5)})},
+    bell(at=0){if(!SB)return play(B&&B.bell,1,1,at);voice(SB.bell,{rate:r(.985,1.015),gain:r(1.2,1.5),at})},
     swap(){play(B&&B.swap)},
     tick(){const n=performance.now();if(n-lastTick<28)return;lastTick=n;
       if(!SB)return play(B&&B.tick,r(.95,1.05));voice(bag('tick'),{rate:r(.92,1.08),gain:1.1,lp:r(5000,9000)})}};
@@ -980,19 +1046,41 @@ ta.addEventListener('input',e=>{
   let s=0;while(s<m-p&&o.charCodeAt(o.length-1-s)===t.charCodeAt(t.length-1-s))s++;
   const del=o.length-p-s,ins=t.length-p-s;
   const typed=forceTyped||(ins<=2&&!/paste|drop/i.test(e.inputType||''));
-  spliceArr(times,p,del,new Array(ins).fill(typed?now:0));
+  // when it lands: HIT after the key, never before the letter ahead of it, and never before the head is there
+  const gap=Math.abs(cx/L.cw-(caretCol-airborne(now)));
+  if(homeAt<now&&gap>3)homeAt=now+returnTime(gap)*1000;
+  let land=typed&&ins>0?Math.max(now+HIT,homeAt,lastLand>now?lastLand+12:0):now;
+  spliceArr(times,p,del,new Array(ins).fill(typed?land:0));
   if(pending&&p<=pending.at)pending.at+=ins-del;
   prev=t;userOff=0;wheelAcc=0;setDirty(true);
-  const oldLine=caretLine;
+  const oldLine=caretLine,oldCol=caretCol,from=cx/L.cw;
   const insStr=t.slice(p,p+ins).replace(/[*_]/g,'');
-  if(ins>0&&typed){const ch=insStr[insStr.length-1]||'';if(ch==='\n'){snd.ret(returnTime(cx/L.cw));haptic(22)}else if(ch===' '){snd.space();haptic(9)}else{snd.key();haptic(7)}}
-  else if(del>0&&ins===0){snd.back();haptic(5)}
+  if(typed&&ins>0&&!insStr.includes('\n'))lastLand=land;
   typingPulse();render();
-  // the margin bell rings when a word wraps onto a new line
-  if(typed&&ins>0&&!insStr.includes('\n')&&caretLine===oldLine+1&&caretCol>0)snd.bell();
+  if(ins>0&&typed){
+    const ch=insStr[insStr.length-1]||'';
+    if(ch==='\n'){
+      const T=returnTime(from);homeAt=now+T*1000;lastLand=0;returning=from>2;
+      snd.ret(T);haptic(22);
+    }else{
+      if(!insStr.includes('\n')&&caretLine===oldLine+1&&caretCol>0&&from>2){
+        // the word didn't fit: the carriage goes back, then the letters it carried over are set down one by one
+        const T=returnTime(from);homeAt=now+T*1000;snd.ret(T);
+        const ln=lines[caretLine],ci=caretIndex();let k=0;
+        for(let j=ln.s;j<ci;j++){times[j]=land=homeAt+k*26;if(ln.P.st[j-ln.ls]&4)continue;if(j<ci-1)snd.carry((land-now)/1000);k++}
+        lastLand=land;drawLines();
+      }
+      const at=(land-now)/1000;
+      if(ch===' '){snd.space(at);haptic(9)}else{snd.key(at);haptic(7)}
+      // the bell warns a few letters before the margin, while there's still room to finish the word
+      const warn=L.cols-(L.cols<40?5:7);
+      if(caretLine===oldLine&&oldCol<warn&&caretCol>=warn)snd.bell(at);
+    }
+  }
+  else if(del>0&&ins===0){snd.back();haptic(5)}
   // markdown heading shortcut ("# " at the start of a line) swaps the type element
   if(typed&&ins===1&&t[p]===' '){const ln=lines[caretLine];if(ln.P.hp&&caretIndex()-ln.ls===ln.P.hp)swapForce()}
-  if(typed&&S.lamp)setTimeout(drawLines,ANIM+15);
+  if(typed&&S.lamp)setTimeout(drawLines,Math.max(0,land-now)+ANIM+15);
   scheduleDraft();
 });
 function swapForce(){const b=curBits;curBits=-1;setIndicator(b,true)}
@@ -1044,6 +1132,11 @@ function replaceRange(A,B,ins){
 }
 ta.addEventListener('beforeinput',e=>{
   if(applying)return;
+  // after Return the keys do nothing until the head is back at the margin (Return itself still feeds the paper)
+  if(returning&&e.inputType==='insertText'){
+    if(cx>L.cw*.6&&performance.now()<homeAt+400){e.preventDefault();typingPulse();return}
+    returning=false;
+  }
   const t=e.inputType||'',v=ta.value,n=v.length,a=ta.selectionStart,b=ta.selectionEnd;
   if(t.startsWith('history'))return;
   if(t==='insertText'&&a===b&&pending&&a===pending.at&&e.data&&e.data.trim()){
@@ -1088,6 +1181,7 @@ ta.addEventListener('keydown',e=>{
   if(mod&&k==='s'){e.preventDefault();save(e.shiftKey);return}
   if(mod&&k==='o'){e.preventDefault();if(drive.on&&drive.connected()&&!e.shiftKey)drive.browse();else openFile();return}
   if(mod&&k==='p'){e.preventDefault();exportPdf();return}
+  if(mod&&!e.shiftKey&&k==='e'){e.preventDefault();e.stopPropagation();desk.open();return}
   if(mod&&!e.shiftKey&&k==='b'){e.preventDefault();toggleStyle(1);return}
   if(mod&&!e.shiftKey&&k==='i'){e.preventDefault();toggleStyle(2);return}
   if(mod&&e.shiftKey&&k==='h'){e.preventDefault();toggleHeading();return}
@@ -1186,7 +1280,7 @@ function scrollTo(acc){
 }
 let ptr=null,lastMove={x:0,y:0};
 stage.addEventListener('pointerdown',e=>{
-  if(e.target.closest('#hud,#ttl,#modal,#opts,#tw,#knob,#fb,#fbT'))return;
+  if(e.target.closest('#hud,#ttl,#modal,#opts,#tw,#knob,#fb,#fbT,#desk'))return;
   optsEl.classList.remove('on');twEl.classList.remove('open');saveMenu.classList.remove('on');
   ptr={x:e.clientY,y:e.clientY,type:e.pointerType,moved:false,anchor:0,acc:wheelAcc};
   if(e.pointerType==='mouse'){
@@ -1210,7 +1304,7 @@ stage.addEventListener('pointermove',e=>{
 });
 stage.addEventListener('pointerup',e=>{
   mouseDown=false;
-  if(ptr&&ptr.type==='pen'&&!ptr.moved&&!e.target.closest('#hud,#ttl,#modal,#opts,#tw,#knob,#fb,#fbT'))tapAt(e.clientX,e.clientY);
+  if(ptr&&ptr.type==='pen'&&!ptr.moved&&!e.target.closest('#hud,#ttl,#modal,#opts,#tw,#knob,#fb,#fbT,#desk'))tapAt(e.clientX,e.clientY);
   ptr=null;if(document.activeElement===ta)render();
 });
 /* touch: place the caret and focus inside touchend (a real user gesture on iOS), and cancel the
@@ -1220,28 +1314,30 @@ function tapAt(x,y){
   if(y<90)body.classList.remove('hide-ui');
 }
 let tStart=null;
-stage.addEventListener('touchstart',e=>{const t=e.changedTouches[0];tStart={x:t.clientX,y:t.clientY,ui:!!e.target.closest('#hud,#ttl,#modal,#opts,#tw,#knob,#fb,#fbT')}},{passive:true});
+stage.addEventListener('touchstart',e=>{const t=e.changedTouches[0];tStart={x:t.clientX,y:t.clientY,ui:!!e.target.closest('#hud,#ttl,#modal,#opts,#tw,#knob,#fb,#fbT,#desk')}},{passive:true});
 stage.addEventListener('touchend',e=>{
   const t=e.changedTouches[0];if(!tStart||tStart.ui){tStart=null;return}
-  const moved=Math.hypot(t.clientX-tStart.x,t.clientY-tStart.y)>8;tStart=null;
+  const dx=t.clientX-tStart.x,dy=t.clientY-tStart.y,moved=Math.hypot(dx,dy)>8;tStart=null;
   e.preventDefault();
+  if(dx>80&&dx>Math.abs(dy)*2){desk.open();return} // swipe the sheet aside: all your pages
   if(!moved)tapAt(t.clientX,t.clientY);
   else if(document.activeElement!==ta)ta.focus({preventScroll:true});
 },{passive:false});
-stage.addEventListener('mousedown',e=>{if(!e.target.closest('#hud,#ttl,#modal,#opts,#tw,#fb,#fbT,input,button'))e.preventDefault()});
+stage.addEventListener('mousedown',e=>{if(!e.target.closest('#hud,#ttl,#modal,#opts,#tw,#fb,#fbT,#desk,input,button'))e.preventDefault()});
 stage.addEventListener('pointercancel',()=>{ptr=null;mouseDown=false});
 stage.addEventListener('wheel',e=>{
-  if(e.target.closest('#modal,#opts'))return;
+  if(e.target.closest('#modal,#opts,#desk'))return;
   e.preventDefault();
   scrollTo(wheelAcc+e.deltaY*(e.deltaMode===1?L.lh:e.deltaMode===2?L.H:1)*.6);
 },{passive:false});
 window.addEventListener('scroll',()=>window.scrollTo(0,0));
 
 /* ---------- files ---------- */
-function setDirty(v){dirty=v;body.classList.toggle('dirty',v);if(typeof updateTitle==='function')try{updateTitle()}catch(e){}}
+/* dirty = differs from its .md or Drive file. The browser copy is always current (see sheets). */
+function setDirty(v){dirty=v;body.classList.toggle('dirty',v);body.classList.toggle('linked',sheets.linked());if(typeof updateTitle==='function')try{updateTitle()}catch(e){}}
 function fileName(){return(nameEl.value.trim()||'Untitled').replace(/[\\/:*?"<>|]/g,'-')}
 function loadText(text,name){
-  stats.rebase();
+  stats.rebase();lastLand=homeAt=0;returning=false;
   text=text.replace(/\r\n?/g,'\n').replace(/\t/g,'    ');
   ta.value=text;prev=text;times=new Array(text.length).fill(0);pending=null;
   nameEl.value=(name||'Untitled').replace(/\.(md|markdown|txt)$/i,'');try{updateTitle()}catch(e){}
@@ -1249,8 +1345,9 @@ function loadText(text,name){
   userOff=0;wheelAcc=0;setDirty(false);render();curS=targetS;vS=0;cx=caretCol*L.cw;vx=0;drawLines();scheduleDraft();
 }
 /* tidy the markdown on the way out: spaces belong outside ** and _ */
-function exportText(){
-  return ta.value.split('\n').map(line=>{
+const exportText=()=>tidy(ta.value);
+function tidy(text){
+  return text.split('\n').map(line=>{
     const P=parse(line);if(!P.runs.length)return line;
     let s=line;
     for(const u of [...P.runs].sort((x,y)=>y.ra-x.ra)){
@@ -1261,21 +1358,23 @@ function exportText(){
     return s;
   }).join('\n');
 }
-async function guard(){
-  if(!dirty||!ta.value.trim())return true;
-  return(await modal('<h3>Unsaved changes</h3><p>This page has changes that aren’t saved to a file yet.</p>',[{l:'Cancel'},{l:'Discard',pri:1}]))===1;
+function newDoc(){optsEl.classList.remove('on');sheets.add('','Untitled');toast('Fresh sheet')}
+async function openHandle(h){
+  const f=await h.getFile(),text=await f.text(),id=await sheets.byHandle(h);
+  if(id){ // already on the desk: take that sheet, and the file's text unless the sheet has newer changes
+    sheets.open(id);if(!dirty){loadText(text,f.name);sheets.patch(id,{fm:f.lastModified})}
+    toast(dirty?'This page has changes that aren’t in the file yet':'Opened '+f.name,dirty?3200:1800);return}
+  sheets.add(text,f.name,{file:f.name,fm:f.lastModified},h);toast('Opened '+f.name);
 }
-async function newDoc(){optsEl.classList.remove('on');if(await guard()){fileHandle=null;drive.clear();loadText('','Untitled');toast('Fresh sheet')}}
 async function openFile(){
-  if(!(await guard()))return;
   if(!IN_FRAME&&window.showOpenFilePicker){
     try{const [h]=await showOpenFilePicker({types:[{description:'Markdown',accept:{'text/markdown':['.md','.markdown','.txt']}}]});
-      const f=await h.getFile();fileHandle=h;drive.clear();loadText(await f.text(),f.name);toast('Opened '+f.name);return}
+      await openHandle(h);return}
     catch(e){if(e.name==='AbortError')return}
   }
   fileInput.click();
 }
-fileInput.addEventListener('change',async()=>{const f=fileInput.files[0];if(f){fileHandle=null;drive.clear();loadText(await f.text(),f.name);toast('Opened '+f.name)}fileInput.value=''});
+fileInput.addEventListener('change',async()=>{const f=fileInput.files[0];if(f){sheets.add(await f.text(),f.name);toast('Opened '+f.name)}fileInput.value=''});
 let dl=null;
 if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{dl=d}).catch(()=>{});
 async function save(as){
@@ -1287,10 +1386,24 @@ async function save(as){
     if(i===1)copyText(text);return;
   }
   if(window.showSaveFilePicker){
+    const sid=sheets.cur();
     try{
-      if(!fileHandle||as)fileHandle=await showSaveFilePicker({suggestedName:name+'.md',types:[{description:'Markdown',accept:{'text/markdown':['.md']}}]});
-      const w=await fileHandle.createWritable();await w.write(text);await w.close();
-      nameEl.value=fileHandle.name.replace(/\.(md|markdown|txt)$/i,'');setDirty(false);toast('Saved '+fileHandle.name);return;
+      await sheets.handleReady();
+      let h=as?null:fileHandle;
+      if(h){
+        if(h.requestPermission&&await h.requestPermission({mode:'readwrite'})!=='granted'){toast('Not saved: the browser wasn’t allowed to write to the file',3200);return}
+        let on=null;try{on=await h.getFile()}catch(e){if(e.name!=='NotFoundError')throw e;h=null} // moved or deleted: ask where to put it
+        const fm=sheets.meta(sid).fm;
+        if(on&&fm&&on.lastModified>fm){
+          const i=await modal(`<h3>Changed outside Typewriter</h3><p><b>${esc(on.name)}</b> was saved by something else after you opened it here.</p><p>Which version do you want to keep?</p>`,[{l:'Cancel'},{l:'Keep the file’s'},{l:'Keep this one',pri:1}]);
+          if(i===1){loadText(await on.text(),on.name);sheets.patch(sid,{fm:on.lastModified});return}
+          if(i!==2)return;
+        }
+      }
+      if(!h)h=await showSaveFilePicker({suggestedName:name+'.md',types:[{description:'Markdown',accept:{'text/markdown':['.md']}}]});
+      const w=await h.createWritable();await w.write(text);await w.close();
+      const f=await h.getFile();
+      sheets.saved(sid,text,{file:h.name,fm:f.lastModified,drive:null},h,h.name.replace(/\.(md|markdown|txt)$/i,''));toast('Saved '+h.name);return;
     }catch(e){if(e.name==='AbortError')return}
   }
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/markdown'}));a.download=name+'.md';
@@ -1342,41 +1455,55 @@ const drive=(()=>{
     const data=`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${b}\r\nContent-Type: text/markdown; charset=UTF-8\r\n\r\n${text}\r\n--${b}--`;
     return api(`/upload/drive/v3/files${id?'/'+id:''}?uploadType=multipart&fields=id,name,version`,{method:id?'PATCH':'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:data});
   }
-  async function open(id){
+  async function get(id){
     const [m,text]=await Promise.all([api(`/drive/v3/files/${id}?fields=id,name,version`),api(`/drive/v3/files/${id}?alt=media`,{},true)]);
-    fileHandle=null;file={id:m.id,version:m.version};loadText(text,m.name);toast('Opened '+m.name);
+    return{name:m.name,text,link:{id:m.id,version:m.version}};
   }
+  // a Drive file goes on the desk as a sheet of its own, or back to the sheet it already has
+  async function open(id){
+    const have=sheets.byDrive(id);
+    if(have){sheets.open(have);return}
+    await token();const d=await get(id);
+    const again=sheets.byDrive(id);if(again)sheets.open(again);else sheets.add(d.text,d.name,{drive:d.link});
+    toast('Opened '+d.name);
+  }
+  // back on a sheet from Drive with nothing unsaved: quietly pick up what another device saved since
+  async function refresh(sid){
+    if(!ready()||!file)return;const f=file,text=ta.value;
+    try{
+      const m=await api(`/drive/v3/files/${f.id}?fields=version,trashed`);
+      if(m.trashed||String(m.version)===String(f.version))return;
+      const d=await get(f.id);
+      if(sheets.cur()!==sid||dirty||ta.value!==text)return;
+      file=d.link;loadText(d.text,d.name);
+    }catch(e){}
+  }
+  const ready=()=>!!(on&&connected()&&tok&&tok.exp>Date.now());
+  async function list(){
+    const q=encodeURIComponent(`'${FOLDER}' in parents and trashed=false and mimeType!='application/vnd.google-apps.folder'`);
+    const r=await api(`/drive/v3/files?q=${q}&orderBy=modifiedTime desc&pageSize=300&fields=files(id,name,modifiedTime)`);
+    return r.files.filter(f=>/\.(md|markdown|txt)$/i.test(f.name));
+  }
+  const peek=id=>api(`/drive/v3/files/${id}?alt=media`,{},true);
   async function browse(){
     saveMenu.classList.remove('on');optsEl.classList.remove('on');
-    const tp=token();tp.catch(()=>{});
-    if(!(await guard()))return;
-    try{await tp;
-      const q=encodeURIComponent(`'${FOLDER}' in parents and trashed=false and mimeType!='application/vnd.google-apps.folder'`);
-      const [dir,r]=await Promise.all([api(`/drive/v3/files/${FOLDER}?fields=name`),api(`/drive/v3/files?q=${q}&orderBy=modifiedTime desc&pageSize=300&fields=files(id,name,modifiedTime)`)]);
-      const fs=r.files.filter(f=>/\.(md|markdown|txt)$/i.test(f.name));
-      const list=fs.length?'<div class="dlist">'+fs.map(f=>`<button class="dfile" data-id="${f.id}"><span>${esc(f.name.replace(/\.(md|markdown|txt)$/i,''))}</span><span class="dm">${when(f.modifiedTime)}</span></button>`).join('')+'</div>'
-        :'<p style="opacity:.7">No .md files here yet. Write something and use “save to Drive”.</p>';
-      const mb=$('#mBody');
-      const p=modal(`<h3>${esc(dir.name)}</h3>${list}`,[{l:'Close'}]);
-      mb.onclick=e=>{const b=e.target.closest('.dfile');if(!b)return;mb.onclick=null;modalEl.classList.remove('on');open(b.dataset.id).catch(fail)};
-      p.then(()=>{mb.onclick=null});
-    }catch(e){fail(e)}
+    const tp=token();
+    try{await tp;desk.open()}catch(e){fail(e)}
   }
   async function save(){   // push the current page to Drive (creates it in the folder if it isn't a Drive file yet)
-    const tp=token();
+    const tp=token(),sid=sheets.cur(),text=exportText(),name=fileName()+'.md';let f=file;
     try{await tp;
-      const text=exportText(),name=fileName()+'.md';
-      if(file){
-        const m=await api(`/drive/v3/files/${file.id}?fields=name,version,modifiedTime,trashed`);
-        if(m.trashed){file=null}
-        else if(String(m.version)!==String(file.version)){
+      if(f){
+        const m=await api(`/drive/v3/files/${f.id}?fields=name,version,modifiedTime,trashed`);
+        if(m.trashed){f=null}
+        else if(String(m.version)!==String(f.version)){
           const i=await modal(`<h3>Changed on another device</h3><p><b>${esc(m.name)}</b> was saved somewhere else (${when(m.modifiedTime)}) after you opened it here.</p><p>Which version do you want to keep?</p>`,[{l:'Cancel'},{l:'Keep Drive’s'},{l:'Keep this one',pri:1}]);
-          if(i===1){await open(file.id);return}
+          if(i===1){const d=await get(f.id);if(sheets.cur()===sid){file=d.link;loadText(d.text,d.name)}return}
           if(i!==2)return;
         }
       }
-      const r=await upload(file&&file.id,name,text);
-      file={id:r.id,version:r.version};setDirty(false);scheduleDraft();toast('Saved to Drive');
+      const r=await upload(f&&f.id,name,text);
+      sheets.saved(sid,text,{drive:{id:r.id,version:r.version},file:null,fm:null});toast('Saved to Drive');
     }catch(e){fail(e)}
   }
   function row(){const b=$('#dBtn');if(b)b.textContent=connected()?'disconnect':'connect'}
@@ -1388,7 +1515,149 @@ const drive=(()=>{
   });
   if(!on)$('#dRow').style.display='none';
   row();
-  return{on,browse,save,connected,cur:()=>file,clear(){file=null},restore(f){file=f||null}};
+  return{on,browse,save,connected,ready,token,list,peek,open,refresh,when,fail,cur:()=>file,restore(f){file=f||null}};
+})();
+/* ---------- sheets: every page, kept in this browser as markdown ----------
+   'tw.sheets' is the list (name, when, and what it's linked to: a Drive file or a .md on this computer),
+   'tw.sheet.<id>' the text. Typing saves here by itself. A linked sheet is also written to its file on
+   "save". Handles to local files can't go in localStorage, so those sit in IndexedDB under the same id. */
+const sheets=(()=>{
+  const LIST='tw.sheets',T=id=>'tw.sheet.'+id;
+  let mem=[],texts={},cur=null,timer=0,ready=Promise.resolve(),warned=false; // mem/texts: used when storage is blocked
+  const list=()=>store.get(LIST,null)||mem;
+  const put=l=>{mem=l;store.set(LIST,l)};
+  const meta=id=>list().find(m=>m.id===id)||{};
+  const text=id=>{const t=store.get(T(id),null);return t==null?(texts[id]||''):t};
+  const patch=(id,o)=>put(list().map(m=>m.id===id?{...m,...o}:m));
+  const db=new Promise(res=>{try{const q=indexedDB.open('typewriter',1);
+    q.onupgradeneeded=()=>q.result.createObjectStore('handles');q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}});
+  const idb=async(mode,f)=>{const d=await db;if(!d)return null;
+    return new Promise(res=>{try{const q=f(d.transaction('handles',mode).objectStore('handles'));q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}})};
+  const setHandle=(id,h)=>idb('readwrite',o=>h?o.put(h,id):o.delete(id));
+  function mark(id){cur=id;try{sessionStorage.setItem('tw.cur',id)}catch(e){}store.set('tw.cur',id)}
+  function linked(){return !!(drive.cur()||meta(cur).file)}
+  function flush(){ // the sheet in the machine → storage. Blank, unnamed sheets aren't worth keeping.
+    clearTimeout(timer);timer=0;if(!cur)return;
+    const l=list(),old=l.find(m=>m.id===cur),t=ta.value,name=nameEl.value.trim()||'Untitled',d=drive.cur();
+    if(!t.trim()&&name==='Untitled'&&!d&&!(old&&old.file)){if(old){put(l.filter(m=>m.id!==cur));store.del(T(cur))}return}
+    const same=old&&old.name===name&&text(cur)===t;
+    texts[cur]=t;
+    if(!store.set(T(cur),t)&&!warned){warned=true;toast('This browser can’t keep your pages. Save this one as a file.',5000)}
+    const m={...old,id:cur,name,dirty,drive:d||null,at:same?old.at:Date.now()};
+    put(old?l.map(x=>x.id===cur?m:x):[m,...l]);
+  }
+  function show(id){
+    const m=meta(id);mark(id);drive.restore(m.drive);fileHandle=null;
+    ready=m.file?idb('readonly',o=>o.get(id)).then(h=>{if(cur===id&&h)fileHandle=h}):Promise.resolve();
+    loadText(text(id),m.name||'Untitled');setDirty(!!m.dirty);
+    if(m.drive&&!m.dirty)drive.refresh(id);
+  }
+  function open(id){if(id===cur)return;flush();show(id)}
+  function add(t,name,link={},h=null){
+    flush();const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    mark(id);fileHandle=h;ready=Promise.resolve();drive.restore(link.drive);
+    if(link.file){put([{id,name,at:Date.now(),...link},...list()]);setHandle(id,h)}
+    loadText(t,name);flush();
+    if(t&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+  }
+  // a save finished. You may have typed on, or be on another sheet by now.
+  function saved(id,t,link,h=null,name){
+    setHandle(id,h);
+    if(id!==cur){patch(id,{...link,...(name?{name}:{}),dirty:text(id)!==t&&!!meta(id).dirty&&t!==tidy(text(id))});return}
+    if(name)nameEl.value=name;
+    drive.restore(link.drive);fileHandle=h;flush();patch(id,link);setDirty(exportText()!==t);flush();
+  }
+  async function byHandle(h){
+    for(const m of list()){if(!m.file)continue;const o=await idb('readonly',s=>s.get(m.id));
+      try{if(o&&await o.isSameEntry(h))return m.id}catch(e){}}
+    return null;
+  }
+  function boot(){
+    if(!store.get(LIST,null)){ // first time with sheets: the old single draft becomes the first one (and is left where it was)
+      const d=store.get('tw.draft',null);
+      if(d&&d.text!=null&&(d.text.trim()||d.drive)){const id='first';store.set(T(id),d.text);put([{id,name:d.name||'Untitled',dirty:!!d.dirty,drive:d.drive||null,at:Date.now()}])}
+    }
+    let id=null;try{id=sessionStorage.getItem('tw.cur')}catch(e){}
+    if(!meta(id).id)id=store.get('tw.cur',null);
+    if(!meta(id).id)id=(list()[0]||{}).id;
+    if(id)show(id);else add('','Untitled');
+  }
+  addEventListener('pagehide',flush);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush()});
+  // the same sheet open in another tab: follow it while this one is in the background
+  addEventListener('storage',e=>{if(e.key!==T(cur)||e.newValue==null||document.hasFocus())return;
+    const t=text(cur);if(t!==ta.value){const m=meta(cur);clearTimeout(timer);loadText(t,nameEl.value);setDirty(!!m.dirty)}});
+  return{list,meta,text,patch,open,add,saved,byHandle,linked,flush,boot,cur:()=>cur,handleReady:()=>ready,
+    byDrive:id=>(list().find(m=>m.drive&&m.drive.id===id)||{}).id,
+    remove(id){put(list().filter(m=>m.id!==id));store.del(T(id));delete texts[id];setHandle(id,null);if(id===cur)cur=null},
+    schedule(){clearTimeout(timer);timer=setTimeout(flush,400)}};
+})();
+/* ---------- the desk: all sheets laid out, pick one to put it in the machine ---------- */
+const desk=(()=>{
+  const el=$('#desk'),pile=$('#pile'),dl=$('#deskDrive'),bin=new Set(),peeks=new Map();let isOpen=false,remote=[],run=0;
+  const tilt=id=>{let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))|0;return((h%100)/100*.9).toFixed(2)+'deg'};
+  const preview=t=>t.slice(0,1100).split('\n').slice(0,30).map(lineToHtml).join('\n');
+  const short=n=>n.replace(/\.(md|markdown|txt)$/i,'');
+  const sheet=(attr,id,name,sub,html,cls='',rm='')=>`<div class="sh ${cls}" data-k="${esc(id)}"><button class="pp" ${attr}="${esc(id)}" style="--tilt:${tilt(id)}"><span class="tx">${html}</span></button>
+    <div class="cap"><span class="nm">${esc(name)}</span><span class="dm">${esc(sub)}</span>${rm?`<br><button class="rm" data-rm="${esc(id)}">${rm}</button>`:''}</div></div>`;
+  function draw(){
+    const l=[...sheets.list()].sort((a,b)=>(b.at||0)-(a.at||0)),known=new Set(l.filter(m=>m.drive).map(m=>m.drive.id));
+    let h=`<div class="sh"><button class="pp" data-new="1" aria-label="New page"><span class="tx"></span></button><div class="cap"><span class="nm">new page</span></div></div>`;
+    for(const m of l){
+      const where=m.drive?'Drive':m.file?m.file:'';
+      if(bin.has(m.id)){h+=`<div class="sh gone"><span>${m.drive?'taken off the desk<br>still in Drive':m.file?'taken off the desk<br>the file is still there':'thrown away'}</span><button data-undo="${esc(m.id)}">undo</button></div>`;continue}
+      const sub=drive.when(new Date(m.at||Date.now()).toISOString())+(where?' · '+(m.dirty?'not saved to ':'')+where:'');
+      h+=sheet('data-id',m.id,m.name,sub,preview(sheets.text(m.id)),m.id===sheets.cur()?'cur':'',m.drive||m.file?'take off the desk':'throw away');
+    }
+    for(const f of remote)if(!known.has(f.id)){const p=peeks.get(f.id+f.modifiedTime);
+      h+=sheet('data-drive',f.id,short(f.name),drive.when(f.modifiedTime)+' · Drive',p==null?'':preview(p))}
+    const at=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.sh');const k=at&&at.dataset.k;
+    pile.innerHTML=h;
+    if(k){const b=[...pile.children].find(x=>x.dataset.k===k);if(b)b.querySelector('button').focus({preventScroll:true})}
+    dl.hidden=!(drive.on&&drive.connected()&&!drive.ready());
+  }
+  async function loadRemote(){
+    if(!drive.ready())return;const me=++run;
+    try{remote=await drive.list();if(me!==run||!isOpen)return;draw();
+      const todo=remote.filter(f=>!sheets.byDrive(f.id)&&!peeks.has(f.id+f.modifiedTime)).slice(0,40);
+      while(todo.length&&me===run&&isOpen){
+        await Promise.all(todo.splice(0,6).map(f=>drive.peek(f.id).then(t=>peeks.set(f.id+f.modifiedTime,t.replace(/\r\n?/g,'\n')))));
+        if(me===run&&isOpen)draw();
+      }
+    }catch(e){drive.fail(e);draw()}
+  }
+  function open(){
+    if(isOpen)return;sheets.flush();isOpen=true;optsEl.classList.remove('on');saveMenu.classList.remove('on');
+    body.classList.add('desk');el.scrollTop=0;ta.blur();draw();loadRemote();
+    const c=pile.querySelector('.cur .pp')||pile.querySelector('.pp');if(c)c.focus({preventScroll:true});
+  }
+  function empty(){for(const id of bin)sheets.remove(id);bin.clear()}
+  function close(){
+    if(!isOpen)return;isOpen=false;run++;empty();body.classList.remove('desk');
+    if(!sheets.cur()){const l=[...sheets.list()].sort((a,b)=>(b.at||0)-(a.at||0));if(l[0])sheets.open(l[0].id);else sheets.add('','Untitled')}
+    ta.focus({preventScroll:true});
+  }
+  el.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b){if(e.target===el||e.target===pile)close();return}
+    const d=b.dataset;
+    if(d.new){sheets.add('','Untitled');close()}
+    else if(d.id){sheets.open(d.id);close()}
+    else if(d.drive){b.querySelector('.tx').classList.add('wait');drive.open(d.drive).then(close).catch(x=>{drive.fail(x);draw()})}
+    else if(d.rm){bin.add(d.rm);draw()}
+    else if(d.undo){bin.delete(d.undo);draw()}
+    else if(b===dl)drive.token().then(loadRemote).catch(drive.fail);
+  });
+  window.addEventListener('keydown',e=>{
+    if(!isOpen||modalEl.classList.contains('on'))return;
+    if(e.key==='Escape'||((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='e')){e.preventDefault();e.stopPropagation();close();return}
+    const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-2,ArrowDown:2}[e.key];if(!step)return;
+    e.preventDefault();const all=[...pile.querySelectorAll('.pp')],i=all.indexOf(document.activeElement);
+    const cols=getComputedStyle(pile).gridTemplateColumns.split(' ').length;
+    const n=all[clamp(i<0?0:i+(Math.abs(step)===2?cols*Math.sign(step):step),0,all.length-1)];
+    n.focus({preventScroll:true});n.scrollIntoView({block:'nearest',behavior:'smooth'});
+  },true);
+  addEventListener('pagehide',empty);
+  return{open,close,toggle:()=>isOpen?close():open()};
 })();
 async function copyText(t){try{await navigator.clipboard.writeText(t);toast('Copied to clipboard')}catch(e){toast('Copy blocked by the browser')}}
 function lineToHtml(line){
@@ -1408,9 +1677,9 @@ window.addEventListener('dragenter',e=>{e.preventDefault();dragDepth++;body.clas
 window.addEventListener('dragleave',()=>{if(--dragDepth<=0){dragDepth=0;body.classList.remove('dragging')}});
 window.addEventListener('dragover',e=>e.preventDefault());
 window.addEventListener('drop',async e=>{e.preventDefault();dragDepth=0;body.classList.remove('dragging');
-  const f=e.dataTransfer.files[0];if(f&&(await guard())){fileHandle=null;drive.clear();loadText(await f.text(),f.name);toast('Opened '+f.name)}});
-let draftTimer=0;
-function scheduleDraft(){clearTimeout(draftTimer);draftTimer=setTimeout(()=>store.set('tw.draft',{text:ta.value,name:nameEl.value,dirty,drive:drive.cur()}),400)}
+  const f=e.dataTransfer.files[0];if(!f)return;
+  desk.close();sheets.add(await f.text(),f.name);toast('Opened '+f.name)});
+const scheduleDraft=()=>sheets.schedule();
 nameEl.addEventListener('input',()=>{setDirty(true);scheduleDraft();updateTitle()});
 nameEl.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();ta.focus({preventScroll:true})}});
 
@@ -1431,6 +1700,7 @@ function help(){
   const k=/Mac|iPhone|iPad/.test(navigator.platform)?'⌘':'Ctrl';
   modal(`<h3>Typewriter</h3><table>
   <tr><td>Save · Save as</td><td>${k} S · ${k} ⇧ S</td></tr>
+  <tr><td>All pages</td><td>${k} E · swipe right</td></tr>
   <tr><td>Open .md file</td><td>${k} O</td></tr>
   ${drive.on?`<tr><td>Open from Drive · local file</td><td>${k} O · ${k} ⇧ O</td></tr>`:''}
   <tr><td>Undo · Redo</td><td>${k} Z · ${k} ⇧ Z</td></tr>
@@ -1462,7 +1732,7 @@ function applySettings(){
 optsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const seg=b.closest('.seg');
   if(seg)setOpt(seg.dataset.k,b.dataset.v);});
 document.addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
-  ({menu:()=>saveMenu.classList.toggle('on'),new:newDoc,open:()=>{saveMenu.classList.remove('on');openFile()},save:()=>save(false),dopen:()=>drive.browse(),dsave:()=>{saveMenu.classList.remove('on');drive.save()},pdf:()=>{saveMenu.classList.remove('on');exportPdf()},help,
+  ({menu:()=>saveMenu.classList.toggle('on'),new:newDoc,pages:desk.toggle,open:()=>{saveMenu.classList.remove('on');openFile()},save:()=>save(false),dopen:()=>drive.browse(),dsave:()=>{saveMenu.classList.remove('on');drive.save()},pdf:()=>{saveMenu.classList.remove('on');exportPdf()},help,
     feedback:()=>{optsEl.classList.remove('on');$('#optsBtn').classList.remove('on');window.twFeedback&&window.twFeedback()},
     opts:()=>{optsEl.classList.toggle('on');$('#optsBtn').classList.toggle('on',optsEl.classList.contains('on'))}})[a]?.();
 });
@@ -1493,7 +1763,7 @@ const timer=(()=>{
   function tick(){if(!endAt)return;const l=endAt-Date.now();if(l>0)draw(l);else finish()}
   function finish(){
     clearInterval(tid);tid=0;endAt=0;draw(0);leftEl.textContent='done';
-    twEl.classList.remove('run');twEl.classList.add('done');snd.bell();doneT=setTimeout(reset,14000);
+    twEl.classList.remove('run');twEl.classList.add('done');snd.bell();doneT=setTimeout(reset,19400);
   }
   function reset(){
     clearInterval(tid);tid=0;endAt=0;total=0;clearTimeout(doneT);
@@ -1543,7 +1813,7 @@ const tabs=(()=>{
 })();
 function updateTitle(){
   const n=(nameEl.value.trim()||'Untitled');
-  document.title=(tabs.count>1?`(${tabs.num}) `:'')+(dirty?'• ':'')+n;
+  document.title=(tabs.count>1?`(${tabs.num}) `:'')+(dirty&&sheets.linked()?'• ':'')+n;
 }
 
 /* ---------- boot ---------- */
@@ -1552,9 +1822,8 @@ window.addEventListener('resize',relayout);
 if(window.visualViewport)visualViewport.addEventListener('resize',relayout);
 if(window.visualViewport)visualViewport.addEventListener('scroll',()=>{stage.style.top=visualViewport.offsetTop+'px'});
 applySettings();
-const draft=store.get('tw.draft',null);
 measure();
-if(draft&&draft.text!=null){drive.restore(draft.drive);loadText(draft.text,draft.name);setDirty(!!draft.dirty)}else loadText('','Untitled');
+sheets.boot();
 (document.fonts?document.fonts.ready:Promise.resolve()).then(relayout);
 requestAnimationFrame(frame);
 setTimeout(()=>{body.classList.remove('hide-ui');setTimeout(()=>{if(ta.value||document.activeElement===ta)body.classList.add('hide-ui')},2600)},400);
