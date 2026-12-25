@@ -6,7 +6,7 @@ Built: a little egg timer in the bottom-right corner, like one sitting on the ta
 - Idle: a faint outline (opacity ~.12). Nothing else on screen.
 - Running, not hovered: the dial at ~.3 with a soft wedge of ink that creeps back toward 12 o'clock every second (SVG circle with stroke-dasharray, 1 s linear transition). No numbers, no flashing.
 - Hover (mouse) or tap (touch): the dial grows to ~72 px; the wedge fades almost out and the time left (m:ss) shows in calm grey in the centre of the dial. Quiet grey text links sit to its left: "5 min / 10 min / 25 min" when idle, "+5 min / end" while running. Move away and it all shrinks back; the numbers disappear.
-- End: soft bell, then a heartbeat of about 10 s (`heart()`): six soft lub-dubs, each quieter than the last. A small drop of ink in the dial swells and the ring follows. No glow, no shading (Tari, Dec 25). Hovering stops it and shows "done". With reduced motion only the opacity changes. Typing is never interrupted.
+- End: soft bell, then a heartbeat of about 10 s (`heart()`): six soft lub-dubs, each quieter than the last. A small drop of ink in the dial swells and the ring follows. No glow, no shading (Tari, Dec 25). Meanwhile "timer done" rolls out from behind the dial along the bottom, barely visible, and rolls back as the beat fades. Hovering stops it and shows "done". With reduced motion only the opacity changes. Typing is never interrupted.
 - Focus (browser full screen, desktop only) lives in the options panel and on Ctrl/Cmd+Shift+F. Esc leaves full screen only.
 
 Design rules for anything timer-related (keep these when changing it):

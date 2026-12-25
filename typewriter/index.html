@@ -284,6 +284,8 @@ body.day #fb.open{background:rgba(40,32,20,.22)}
 #tw.open.run .tk,#tw.open.done .tk{opacity:.18}
 #tw.open.run #tLeft,#tw.open.done #tLeft{opacity:.8;transition-delay:.15s}
 /* time's up: a heartbeat, drawn by heart() below. Only ink on paper: no light, no shadow */
+#tSay{position:absolute;right:50px;bottom:12px;overflow:hidden;font-size:12px;letter-spacing:.06em;line-height:1.5;white-space:nowrap;color:var(--ink);pointer-events:none}
+#tSay span{display:block;padding-right:4px;opacity:0;transform:translateX(100%)}
 #tmr .hb{fill:currentColor;opacity:0;transform-box:fill-box;transform-origin:center}
 #tCtl{display:flex;flex-direction:column;align-items:flex-end;padding-right:8px;opacity:0;transform:translateX(6px);
   transition:opacity .25s ease,transform .35s ease}
@@ -353,6 +355,7 @@ body.dragging #drop{display:flex}
     <div class="opriv">What you write stays on your device. <a href="privacy.html" target="_blank" rel="noopener">privacy</a></div>
   </div>
   <div id="tw">
+    <div id="tSay" aria-hidden="true"><span>timer done</span></div>
     <div id="tCtl">
       <span id="tLbl">writing timer</span>
       <span class="idleonly"><button data-m="5">5 min</button><button data-m="10">10 min</button><button data-m="25">25 min</button></span>
@@ -1779,7 +1782,10 @@ const timer=(()=>{
       ring.push({opacity:.12+e*.2+.16*w*e,transform:`scale(${calm?1:1+.045*w})`});
       drop.push({opacity:e*(.13+.2*v),transform:`scale(${calm?.6:.42+.24*v})`});
     }
-    beats=[tmrEl.animate(ring,END*1000),$('#tmrHb').animate(drop,END*1000)];
+    // "timer done" rolls out from behind the dial, barely there, and is back behind it as the last beat fades
+    const away={opacity:0,transform:calm?'none':'translateX(100%)'},out={opacity:.26,transform:'none'},ease='cubic-bezier(.37,0,.3,1)';
+    const say=$('#tSay span').animate([{...away,easing:ease},{...out,offset:.16},{...out,offset:.8,easing:'cubic-bezier(.5,0,.63,1)'},away],END*1000);
+    beats=[tmrEl.animate(ring,END*1000),$('#tmrHb').animate(drop,END*1000),say];
     return END*1000;
   }
   function finish(){
