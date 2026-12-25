@@ -6,7 +6,7 @@ Built: a little egg timer in the bottom-right corner, like one sitting on the ta
 - Idle: a faint outline (opacity ~.12). Nothing else on screen.
 - Running, not hovered: the dial at ~.3 with a soft wedge of ink that creeps back toward 12 o'clock every second (SVG circle with stroke-dasharray, 1 s linear transition). No numbers, no flashing.
 - Hover (mouse) or tap (touch): the dial grows to ~72 px; the wedge fades almost out and the time left (m:ss) shows in calm grey in the centre of the dial. Quiet grey text links sit to its left: "5 min / 10 min / 25 min" when idle, "+5 min / end" while running. Move away and it all shrinks back; the numbers disappear.
-- End: soft bell, then four slow breaths (~4.8 s each): the dial swells and settles while a pool of lamplight opens and closes behind it. Back to idle after ~19 s; centre reads "done" on hover. With reduced motion only the opacity breathes. Typing is never interrupted.
+- End: soft bell, then a heartbeat of about 10 s (`heart()`): six soft lub-dubs, each quieter than the last. A small drop of ink in the dial swells and the ring follows. No glow, no shading (Tari, Dec 25). Hovering stops it and shows "done". With reduced motion only the opacity changes. Typing is never interrupted.
 - Focus (browser full screen, desktop only) lives in the options panel and on Ctrl/Cmd+Shift+F. Esc leaves full screen only.
 
 Design rules for anything timer-related (keep these when changing it):
@@ -28,8 +28,8 @@ A calm way to set a timer for a few minutes and write without distractions. It s
 
 ## Typing feel — DONE (Dec 2026)
 - A letter lands `HIT` (64 ms) after its key: letter and click together, then the head steps on. `times[j]` is when letter j lands and can lie in the future; `lineHTML` turns that into an animation delay, so waiting letters are in the text already but not on the paper.
-- Nothing prints where the head isn't. After Return, letter keys do nothing until the head is back at the margin (Return itself still works, for blank lines). When a word wraps by itself, nothing is dropped: the letters wait and are set down one by one when the head arrives. Phone keyboards that can't be blocked wait too.
-- Margin bell: 7 letters before the margin (5 on a phone), not when the word wraps. A wrap plays the carriage return.
+- Nothing prints where the head isn't, and letters never move once printed. At the end of a line (Return, or the machine's own) the keys are dead until the head is back: what you type meanwhile is lost on purpose, to make you pause (Tari, Dec 25). Return still works, for blank lines. Phone keyboards that can't be blocked wait instead.
+- Line ends (`wrap`): the bell rings 7 letters before the margin, and the first space after it ends the line. A word under way may run up to 8 letters into the paper's margin; only one longer than that is split at the edge. No word wrap. The .md text is unaffected.
 - Lamp off: letters keep a pressed-in edge, lit evenly from above (plain CSS text-shadow, no per-letter work).
 
 ## Pages — DONE (Dec 2026)

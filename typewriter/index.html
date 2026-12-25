@@ -283,15 +283,8 @@ body.day #fb.open{background:rgba(40,32,20,.22)}
 #tw.open .sec{opacity:.1}
 #tw.open.run .tk,#tw.open.done .tk{opacity:.18}
 #tw.open.run #tLeft,#tw.open.done #tLeft{opacity:.8;transition-delay:.15s}
-/* time's up: four slow breaths. The dial swells and settles while a pool of lamplight opens and closes behind it, then it's gone */
-#tw::before{content:"";position:absolute;right:20px;bottom:22px;width:0;height:0;border-radius:50%;opacity:0;pointer-events:none;
-  box-shadow:0 0 90px 70px rgba(255,240,206,.95);transform:scale(.6)}
-body.day #tw::before{box-shadow:0 0 90px 70px rgba(255,205,120,.6)}
-#tw.done #tmr{transform-origin:75% 80%;animation:tDone 4.8s cubic-bezier(.45,.05,.55,.95) 4 both}
-#tw.done::before{animation:tGlow 4.8s cubic-bezier(.45,.05,.55,.95) 4 both}
-@keyframes tDone{0%,100%{opacity:.14;transform:scale(1)}45%{opacity:.72;transform:scale(1.55)}}
-@keyframes tGlow{0%,100%{opacity:0;transform:scale(.6)}45%{opacity:1;transform:scale(1.15)}}
-@keyframes tDoneStill{0%,100%{opacity:.14}45%{opacity:.72}}
+/* time's up: a heartbeat, drawn by heart() below. Only ink on paper: no light, no shadow */
+#tmr .hb{fill:currentColor;opacity:0;transform-box:fill-box;transform-origin:center}
 #tCtl{display:flex;flex-direction:column;align-items:flex-end;padding-right:8px;opacity:0;transform:translateX(6px);
   transition:opacity .25s ease,transform .35s ease}
 #tw.open #tCtl{opacity:1;transform:none;pointer-events:auto;transition-delay:.1s}
@@ -302,7 +295,7 @@ body.day #tw::before{box-shadow:0 0 90px 70px rgba(255,205,120,.6)}
 .segx button{all:unset;cursor:pointer;padding:4px 9px;border-radius:5px;color:var(--card-ink);opacity:.6}
 .segx button.on{background:var(--card);opacity:1;box-shadow:0 1px 2px rgba(0,0,0,.15)}
 @media (hover:none){#tmr{opacity:.18}}
-@media (prefers-reduced-motion:reduce){#tmr,#tCtl,#tmr .sec{transition:none}#tw.done #tmr{animation-name:tDoneStill}#tw.done::before{animation:none}}
+@media (prefers-reduced-motion:reduce){#tmr,#tCtl,#tmr .sec{transition:none}}
 #drop{position:absolute;inset:12px;border:2px dashed var(--hud);border-radius:14px;z-index:12;display:none;align-items:center;justify-content:center;font-size:14px;color:var(--hud);pointer-events:none}
 body.dragging #drop{display:flex}
 #ta{position:absolute;left:0;top:0;width:2px;height:20px;opacity:0;padding:0;border:0;margin:0;resize:none;outline:none;overflow:hidden;
@@ -365,7 +358,7 @@ body.dragging #drop{display:flex}
       <span class="idleonly"><button data-m="5">5 min</button><button data-m="10">10 min</button><button data-m="25">25 min</button></span>
       <span class="runonly"><button data-add="5">+5 min</button><button id="tEnd">end</button></span>
     </div>
-    <button id="tmr" aria-label="Timer"><svg viewBox="0 0 40 44" aria-hidden="true"><rect class="kn" x="16.5" y="0" width="7" height="4" rx="1.6"/><circle class="sec" id="tmrSec" cx="20" cy="24" r="7.75" pathLength="100" transform="rotate(-90 20 24)"/><circle class="rim" cx="20" cy="24" r="17.5"/><g class="tk"><path d="M20 8.2v2.6M20 37.2v2.6M4.2 24h2.6M33.2 24h2.6"/></g></svg><span id="tLeft"></span></button>
+    <button id="tmr" aria-label="Timer"><svg viewBox="0 0 40 44" aria-hidden="true"><rect class="kn" x="16.5" y="0" width="7" height="4" rx="1.6"/><circle class="hb" id="tmrHb" cx="20" cy="24" r="9"/><circle class="sec" id="tmrSec" cx="20" cy="24" r="7.75" pathLength="100" transform="rotate(-90 20 24)"/><circle class="rim" cx="20" cy="24" r="17.5"/><g class="tk"><path d="M20 8.2v2.6M20 37.2v2.6M4.2 24h2.6M33.2 24h2.6"/></g></svg><span id="tLeft"></span></button>
   </div>
   <div id="fbT"><button id="fbOpen" title="Send feedback or a feature request">feedback</button></div>
   <div id="fb" role="dialog" aria-modal="true" aria-labelledby="fbH">
@@ -433,7 +426,7 @@ const stats=(()=>{
 if(S.lamp===null)S.lamp=S.theme==='night';
 
 /* ---------- layout ---------- */
-const L={W:0,H:0,fs:17,lh:30,cw:10,cols:64,left:0,typeY:0,mobile:false,rx:420,ry:240};
+const L={W:0,H:0,fs:17,lh:30,cw:10,cols:64,warn:57,max:72,left:0,typeY:0,mobile:false,rx:420,ry:240};
 const KW=30,KH=128;let kctx=null,dpr=1;
 function measure(){
   const vv=window.visualViewport;
@@ -447,10 +440,13 @@ function measure(){
   const pad=mobile?32:84;
   const cols=Math.max(18,Math.min(66,Math.floor((W-pad*2)/cw)));
   const left=Math.round((W-cols*cw)/2);
+  // the bell rings at `warn`; the first space from there on ends the line. A word that's under way may run on
+  // into the paper's margin, up to `max`, so it's finished where it was started
+  const max=cols+clamp(Math.floor((W-left-cols*cw-14)/cw),0,8),warn=Math.max(8,cols<40?max-9:cols-7);
   const keyboard=vv&&vv.height<window.innerHeight*0.8;
   const typeY=Math.round(H*(keyboard?0.66:(mobile?0.54:0.6)));
   const rx=clamp(W*.44,280,720),ry=clamp(H*.36,180,340);
-  Object.assign(L,{W,H,fs,lh,cw,cols,left,typeY,mobile,rx,ry});W_.mp='';W_.fk='';W_.gx=W_.gy=NaN;
+  Object.assign(L,{W,H,fs,lh,cw,cols,warn,max,left,typeY,mobile,rx,ry});W_.mp='';W_.fk='';W_.gx=W_.gy=NaN;
   root.style.setProperty('--fs',fs+'px');root.style.setProperty('--lh',lh+'px');root.style.setProperty('--cw',cw+'px');
   root.style.setProperty('--rx',rx+'px');root.style.setProperty('--ry',ry+'px');
   stage.style.height=H+'px';stage.style.top=(vv?vv.offsetTop:0)+'px';
@@ -523,7 +519,12 @@ let times=[],prev='';
 let caretLine=0,caretCol=0,goalCol=null,goalAt=-1,userOff=0,wheelAcc=0;
 let fileHandle=null,dirty=false,applying=false,pending=null,curBits=0;
 
-function wrap(text,cols){
+/* Lines end the way a typist ends them, so letters never move once they're on the paper: at the first space
+   after the bell, or at the very edge. When the caret is right at such an end the next line already exists,
+   empty (`turned` is where), because the carriage has gone back. */
+let turned=-1;
+function wrap(text,caret){
+  turned=-1;
   const out=[];const n=text.length;let i=0;
   for(;;){
     let nl=text.indexOf('\n',i);if(nl<0)nl=n;
@@ -531,12 +532,17 @@ function wrap(text,cols){
     let p=i;
     if(nl===p)out.push({s:p,e:p,hard:true,ls:i,P});
     while(p<nl){
-      let vis=0,k=p,lastSp=-1;
-      while(k<nl){const w=st[k-i]&4?0:1;if(vis+w>cols)break;vis+=w;if(w&&text.charCodeAt(k)===32)lastSp=k;k++}
-      if(k>=nl){out.push({s:p,e:nl,hard:true,ls:i,P});p=nl;break}
-      let br;
-      if(text.charCodeAt(k)===32)br=k+1;else if(lastSp>p)br=lastSp+1;else br=k;
+      let vis=0,k=p,br=-1;
+      while(k<nl&&br<0){
+        const w=st[k-i]&4?0:1;
+        if(w&&vis>=L.max){br=k;break}
+        if(w&&vis>=L.warn&&text.charCodeAt(k)===32)br=k+1;
+        vis+=w;k++;
+      }
+      if(br<0&&vis>=L.max&&nl===caret)br=nl;
+      if(br<0||(br===nl&&nl!==caret)){out.push({s:p,e:nl,hard:true,ls:i,P});break}
       out.push({s:p,e:br,hard:false,ls:i,P});p=br;
+      if(p===nl){out.push({s:nl,e:nl,hard:true,ls:i,P});turned=nl}
     }
     const last=out[out.length-1];if(last.e===nl&&!last.hard)last.hard=true;
     if(nl>=n)break;
@@ -577,8 +583,9 @@ const esc=s=>s.replace(/[<>&]/g,c=>escMap[c]);
 
 function render(){
   const text=ta.value;
-  if(text!==lastText||L.cols!==lastCols){lines=wrap(text,L.cols);lastText=text;lastCols=L.cols;updateCount()}
   const ci=caretIndex();
+  if(text!==lastText||L.cols!==lastCols){lines=wrap(text,ci);lastText=text;lastCols=L.cols;updateCount()}
+  else if(turned>=0&&ci!==turned)lines=wrap(text,ci);
   if(ci!==goalAt)goalCol=null;
   if(pending&&(ta.selectionStart!==ta.selectionEnd||ci!==pending.at))pending=null;
   caretLine=findLine(ci);const ln=lines[caretLine];caretCol=visCount(ln,ln.s,ci);
@@ -965,8 +972,6 @@ const snd=(()=>{
       const v=touch();
       voice(bag('key'),{rate:r(.965,1.035),gain:.72*v,lp:r(6500,12000),at});
       escapement(at+r(.018,.03),.16*v)},
-    // a letter carried over to the next line: only the small tick of the head stepping past it
-    carry(at){if(!SB)return play(B&&B.tick,r(.95,1.05),.7,at);voice(bag('tick'),{rate:r(.92,1.08),gain:1,at,lp:r(5000,9000)})},
     space(at=0){if(!SB)return play(pick(B?B.space:[null]),r(.97,1.03),1,at);
       const v=touch();
       if(Math.random()<.5)voice(bag('space'),{rate:r(.94,1.06),gain:3*v,dur:.24,lp:r(4000,7000),at});
@@ -1063,18 +1068,15 @@ ta.addEventListener('input',e=>{
       const T=returnTime(from);homeAt=now+T*1000;lastLand=0;returning=from>2;
       snd.ret(T);haptic(22);
     }else{
-      if(!insStr.includes('\n')&&caretLine===oldLine+1&&caretCol>0&&from>2){
-        // the word didn't fit: the carriage goes back, then the letters it carried over are set down one by one
-        const T=returnTime(from);homeAt=now+T*1000;snd.ret(T);
-        const ln=lines[caretLine],ci=caretIndex();let k=0;
-        for(let j=ln.s;j<ci;j++){times[j]=land=homeAt+k*26;if(ln.P.st[j-ln.ls]&4)continue;if(j<ci-1)snd.carry((land-now)/1000);k++}
-        lastLand=land;drawLines();
+      if(caretLine===oldLine+1&&caretCol===0&&from>2){
+        // that was the end of the line: the carriage goes back by itself, and the keys are dead until it's there
+        const T=returnTime(from);homeAt=now+T*1000;returning=true;snd.ret(T);
+        times[p]=land=now;lastLand=0;drawLines();
       }
       const at=(land-now)/1000;
       if(ch===' '){snd.space(at);haptic(9)}else{snd.key(at);haptic(7)}
-      // the bell warns a few letters before the margin, while there's still room to finish the word
-      const warn=L.cols-(L.cols<40?5:7);
-      if(caretLine===oldLine&&oldCol<warn&&caretCol>=warn)snd.bell(at);
+      // the bell: finish your word, the next space ends the line
+      if(caretLine===oldLine&&oldCol<L.warn&&caretCol>=L.warn)snd.bell(at);
     }
   }
   else if(del>0&&ins===0){snd.back();haptic(5)}
@@ -1132,7 +1134,7 @@ function replaceRange(A,B,ins){
 }
 ta.addEventListener('beforeinput',e=>{
   if(applying)return;
-  // after Return the keys do nothing until the head is back at the margin (Return itself still feeds the paper)
+  // at the end of a line the keys do nothing until the head is back at the margin (Return still feeds the paper)
   if(returning&&e.inputType==='insertText'){
     if(cx>L.cw*.6&&performance.now()<homeAt+400){e.preventDefault();typingPulse();return}
     returning=false;
@@ -1761,12 +1763,31 @@ const timer=(()=>{
     secEl.style.strokeDasharray=(total?Math.max(0,Math.min(1,left/total))*100:0).toFixed(3)+' 100';
   }
   function tick(){if(!endAt)return;const l=endAt-Date.now();if(l>0)draw(l);else finish()}
+  // Six beats, "lub-dub", a little slower than a resting pulse and each quieter than the last. A small drop of
+  // ink in the dial swells with the beat and the ring follows a moment later, like skin over a pulse.
+  let beats=[];
+  const still=()=>{beats.forEach(a=>a.cancel());beats=[]};
+  function heart(){
+    still();
+    const P=1.7,AMP=[.85,1,.85,.65,.42,.2],END=P*AMP.length,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const bump=(t,k)=>t<=0?0:t/k*Math.exp(1-t/k);          // rises quickly, lets go slowly
+    const pulse=t=>{let v=0;AMP.forEach((a,i)=>{const u=t-i*P-.1;v+=a*(bump(u,.13)+.55*bump(u-.36,.16))});return v};
+    const there=t=>{const x=clamp(Math.min(t/.6,(END-t)/2.4),0,1);return x*x*(3-2*x)};   // eases in, and away
+    const ring=[],drop=[];
+    for(let t=0;t<=END+.001;t+=.04){
+      const e=there(t),v=pulse(t),w=pulse(t-.07);
+      ring.push({opacity:.12+e*.2+.16*w*e,transform:`scale(${calm?1:1+.045*w})`});
+      drop.push({opacity:e*(.13+.2*v),transform:`scale(${calm?.6:.42+.24*v})`});
+    }
+    beats=[tmrEl.animate(ring,END*1000),$('#tmrHb').animate(drop,END*1000)];
+    return END*1000;
+  }
   function finish(){
     clearInterval(tid);tid=0;endAt=0;draw(0);leftEl.textContent='done';
-    twEl.classList.remove('run');twEl.classList.add('done');snd.bell();doneT=setTimeout(reset,19400);
+    twEl.classList.remove('run');twEl.classList.add('done');snd.bell();doneT=setTimeout(reset,heart()+100);
   }
   function reset(){
-    clearInterval(tid);tid=0;endAt=0;total=0;clearTimeout(doneT);
+    still();clearInterval(tid);tid=0;endAt=0;total=0;clearTimeout(doneT);
     twEl.classList.remove('run','done');secEl.style.strokeDasharray='0 100';leftEl.textContent='';
   }
   function add(m){  // starts a timer when idle, otherwise adds to the one running
@@ -1784,7 +1805,7 @@ const timer=(()=>{
   if(!canFs())$('#fRow').style.display='none';
   // mouse: the dial opens on hover and closes when you move away. Touch: tap the dial to open/close.
   let closeT=0;
-  tmrEl.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){clearTimeout(closeT);twEl.classList.add('open')}});
+  tmrEl.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){clearTimeout(closeT);still();twEl.classList.add('open')}});
   twEl.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){clearTimeout(closeT);closeT=setTimeout(()=>twEl.classList.remove('open'),350)}});
   $('#tCtl').addEventListener('pointerenter',()=>clearTimeout(closeT));
   // click the dial: starts 5 min when idle, adds 5 min each further click. Touch: first tap opens the dial, taps after that add.
