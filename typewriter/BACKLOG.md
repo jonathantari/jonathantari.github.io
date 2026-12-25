@@ -62,7 +62,7 @@ Never lose writing, without having to think about saving. Today the draft is kep
 - Files live in one Drive folder inside "written" (folder ID hard-coded in index.html). Google Cloud project "Typewriter" (typewriter-515409) under jonathantari.com; OAuth app is Internal, web client origin https://garage.jonathantari.com. Scope: drive.
 - Options → Google Drive: connect / disconnect. Save menu: "open from Drive…" (list of .md files, newest first) and "save to Drive" (creates the file in the folder). Ctrl/Cmd+O opens the Drive list once connected (Ctrl/Cmd+Shift+O = local file).
 - ⌘O / "open from Drive…" now opens the desk (see Pages), with Drive files among the sheets.
-- Typing auto-saves to the browser copy only. "save" on a Drive file pushes it. Before pushing, the file's version is checked; if another device saved it since it was opened here, a dialog asks: keep Drive's / keep this one.
+- Typing auto-saves to the browser copy only. "save" on a Drive file pushes it. Before pushing, the file's checksum is compared (not Drive's `version`, which also rises by itself after a save); if another device saved it since it was opened here, a dialog asks: keep Drive's / keep this one.
 - Next: open from a pasted Drive link; "Open with" from Drive.
 
 ## Later: open Drive sync to friends (option B) + narrower permissions
