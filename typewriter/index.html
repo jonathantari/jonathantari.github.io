@@ -1416,7 +1416,7 @@ async function save(as){
 }
 /* ---------- Google Drive ----------
    Files live in one Drive folder (inside "written"). The typing draft is kept in the browser as before;
-   "save" on a Drive file pushes it to Drive. Before pushing, the file's version is checked: if it was
+   "save" on a Drive file pushes it to Drive. Before pushing, its checksum is compared: if it was
    saved from another device since it was opened here, you choose which version to keep.
    Sign-in is Google Identity Services (token in the browser, ~1 h); the OAuth app is internal to
    jonathantari.com. Set DRIVE_CLIENT_ID to turn it on. */
@@ -1458,11 +1458,15 @@ const drive=(()=>{
   function upload(id,name,text){
     const b='tw'+Math.random().toString(36).slice(2),meta=id?{name}:{name,parents:[FOLDER],mimeType:'text/markdown'};
     const data=`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${b}\r\nContent-Type: text/markdown; charset=UTF-8\r\n\r\n${text}\r\n--${b}--`;
-    return api(`/upload/drive/v3/files${id?'/'+id:''}?uploadType=multipart&fields=id,name,version`,{method:id?'PATCH':'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:data});
+    return api(`/upload/drive/v3/files${id?'/'+id:''}?uploadType=multipart&fields=id,name,version,md5Checksum`,{method:id?'PATCH':'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:data});
   }
+  // Drive's `version` also goes up by itself after a save (its own bookkeeping), so what counts is the content:
+  // its checksum. Links made before checksums were kept fall back to the version.
+  const linkOf=m=>({id:m.id,version:m.version,md5:m.md5Checksum});
+  const same=(m,f)=>f.md5&&m.md5Checksum?m.md5Checksum===f.md5:String(m.version)===String(f.version);
   async function get(id){
-    const [m,text]=await Promise.all([api(`/drive/v3/files/${id}?fields=id,name,version`),api(`/drive/v3/files/${id}?alt=media`,{},true)]);
-    return{name:m.name,text,link:{id:m.id,version:m.version}};
+    const [m,text]=await Promise.all([api(`/drive/v3/files/${id}?fields=id,name,version,md5Checksum`),api(`/drive/v3/files/${id}?alt=media`,{},true)]);
+    return{name:m.name,text,link:linkOf(m)};
   }
   // a Drive file goes on the desk as a sheet of its own, or back to the sheet it already has
   async function open(id){
@@ -1476,8 +1480,8 @@ const drive=(()=>{
   async function refresh(sid){
     if(!ready()||!file)return;const f=file,text=ta.value;
     try{
-      const m=await api(`/drive/v3/files/${f.id}?fields=version,trashed`);
-      if(m.trashed||String(m.version)===String(f.version))return;
+      const m=await api(`/drive/v3/files/${f.id}?fields=version,md5Checksum,trashed`);
+      if(m.trashed||same(m,f))return;
       const d=await get(f.id);
       if(sheets.cur()!==sid||dirty||ta.value!==text)return;
       file=d.link;loadText(d.text,d.name);
@@ -1499,16 +1503,16 @@ const drive=(()=>{
     const tp=token(),sid=sheets.cur(),text=exportText(),name=fileName()+'.md';let f=file;
     try{await tp;
       if(f){
-        const m=await api(`/drive/v3/files/${f.id}?fields=name,version,modifiedTime,trashed`);
+        const m=await api(`/drive/v3/files/${f.id}?fields=name,version,md5Checksum,modifiedTime,trashed`);
         if(m.trashed){f=null}
-        else if(String(m.version)!==String(f.version)){
+        else if(!same(m,f)){
           const i=await modal(`<h3>Changed on another device</h3><p><b>${esc(m.name)}</b> was saved somewhere else (${when(m.modifiedTime)}) after you opened it here.</p><p>Which version do you want to keep?</p>`,[{l:'Cancel'},{l:'Keep Drive’s'},{l:'Keep this one',pri:1}]);
           if(i===1){const d=await get(f.id);if(sheets.cur()===sid){file=d.link;loadText(d.text,d.name)}return}
           if(i!==2)return;
         }
       }
       const r=await upload(f&&f.id,name,text);
-      sheets.saved(sid,text,{drive:{id:r.id,version:r.version},file:null,fm:null});toast('Saved to Drive');
+      sheets.saved(sid,text,{drive:linkOf(r),file:null,fm:null});toast('Saved to Drive');
     }catch(e){fail(e)}
   }
   function row(){const b=$('#dBtn');if(b)b.textContent=connected()?'disconnect':'connect'}
