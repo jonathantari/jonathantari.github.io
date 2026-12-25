@@ -6,7 +6,7 @@ Built: a little egg timer in the bottom-right corner, like one sitting on the ta
 - Idle: a faint outline (opacity ~.12). Nothing else on screen.
 - Running, not hovered: the dial at ~.3 with a soft wedge of ink that creeps back toward 12 o'clock every second (SVG circle with stroke-dasharray, 1 s linear transition). No numbers, no flashing.
 - Hover (mouse) or tap (touch): the dial grows to ~72 px; the wedge fades almost out and the time left (m:ss) shows in calm grey in the centre of the dial. Quiet grey text links sit to its left: "5 min / 10 min / 25 min" when idle, "+5 min / end" while running. Move away and it all shrinks back; the numbers disappear.
-- End: soft bell, the dial empties and "breathes" twice, centre reads "done" on hover, back to idle after ~14 s. Typing is never interrupted.
+- End: soft bell, then a heartbeat of about 10 s (`heart()`): six soft lub-dubs, each quieter than the last. A small drop of ink in the dial swells and the ring follows. No glow, no shading (Tari, Dec 25). Meanwhile "timer done" rolls out from behind the dial along the bottom, barely visible, and rolls back as the beat fades. Hovering stops it and shows "done". With reduced motion only the opacity changes. Typing is never interrupted.
 - Focus (browser full screen, desktop only) lives in the options panel and on Ctrl/Cmd+Shift+F. Esc leaves full screen only.
 
 Design rules for anything timer-related (keep these when changing it):
@@ -25,6 +25,19 @@ A calm way to set a timer for a few minutes and write without distractions. It s
 - Full screen is a desktop feature. On mobile the timer works the same but there's no full screen (low priority; opening from the home screen already hides most browser bars).
 - Ending: a gentle signal, like a soft bell from the machine sounds or a slow fade. Never stops you mid-sentence; you keep typing if you want.
 - Keep it simple: no stats, streaks or history.
+
+## Typing feel — DONE (Dec 2026)
+- A letter lands `HIT` (64 ms) after its key: letter and click together, then the head steps on. `times[j]` is when letter j lands and can lie in the future; `lineHTML` turns that into an animation delay, so waiting letters are in the text already but not on the paper.
+- Nothing prints where the head isn't, and letters never move once printed. At the end of a line (Return, or the machine's own) the keys are dead until the head is back: what you type meanwhile is lost on purpose, to make you pause (Tari, Dec 25). Return still works, for blank lines. Phone keyboards that can't be blocked wait instead.
+- Line ends (`wrap`): the bell rings 7 letters before the margin, and the first space after it ends the line. A word under way may run up to 8 letters into the paper's margin; only one longer than that is split at the edge. No word wrap. The .md text is unaffected.
+- Lamp off: letters keep a pressed-in edge, lit evenly from above (plain CSS text-shadow, no per-letter work).
+
+## Pages — DONE (Dec 2026)
+- Every page is a sheet, kept in this browser as markdown: `tw.sheets` (list) and `tw.sheet.<id>` (text) in localStorage; handles to local .md files in IndexedDB. The old `tw.draft` becomes the first sheet and is left in place.
+- The desk ("pages", ⌘/Ctrl+E, swipe right on touch): all sheets laid out as paper, newest first, plus Drive files that aren't here yet. Arrows + Enter, or click. "throw away" can be undone until the desk closes; for a linked sheet it only removes the browser copy, never the file.
+- A sheet can be linked to a Drive file or a .md on this computer. The dot by the title shows only for those: it means the file is behind. "save" writes the file, and asks first if something else changed it.
+- Blank, unnamed sheets aren't kept.
+- Known limit: Safari may clear a site's storage after 7 days without a visit.
 
 ## Auto-save
 Never lose writing, without having to think about saving. Today the draft is kept in the browser (localStorage) and the file is only written when you press save.
@@ -48,7 +61,8 @@ Never lose writing, without having to think about saving. Today the draft is kep
 ## Google Drive — MVP DONE (Nov 2026)
 - Files live in one Drive folder inside "written" (folder ID hard-coded in index.html). Google Cloud project "Typewriter" (typewriter-515409) under jonathantari.com; OAuth app is Internal, web client origin https://garage.jonathantari.com. Scope: drive.
 - Options → Google Drive: connect / disconnect. Save menu: "open from Drive…" (list of .md files, newest first) and "save to Drive" (creates the file in the folder). Ctrl/Cmd+O opens the Drive list once connected (Ctrl/Cmd+Shift+O = local file).
-- Typing auto-saves to the browser draft only. "save" on a Drive file pushes it. Before pushing, the file's version is checked; if another device saved it since it was opened here, a dialog asks: keep Drive's / keep this one.
+- ⌘O / "open from Drive…" now opens the desk (see Pages), with Drive files among the sheets.
+- Typing auto-saves to the browser copy only. "save" on a Drive file pushes it. Before pushing, the file's version is checked; if another device saved it since it was opened here, a dialog asks: keep Drive's / keep this one.
 - Next: open from a pasted Drive link; "Open with" from Drive.
 
 ## Later: open Drive sync to friends (option B) + narrower permissions
